@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎂 Happy Birthday Bubuu 🎆</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      background: linear-gradient(to bottom right, #ffdde1, #ee9ca7);
+      color: #333;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 2.5rem;
+      color: #ff006e;
+    }
+
+    #countdown {
+      font-size: 2rem;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+
+    #celebration {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 1000;
+    }
+
+    #celebration img {
+      width: 250px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      animation: fadeIn 3s ease-in-out;
+    }
+
+    #celebration h2 {
+      font-size: 2.5rem;
+      margin: 10px 0;
+      animation: fadeIn 3s ease-in-out;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Countdown to Bubuu's Birthday 🎂❤️</h1>
+  <div id="countdown"></div>
+
+  <div id="celebration">
+    <canvas id="fireworks"></canvas>
+    <img src="Snapchat-1776571376.jpg" alt="Bubuu">
+    <h2>🎉 Happy Birthday Bubuu ❤️🎂✨ 🎉</h2>
+  </div>
+
+  <script>
+    // Countdown Timer
+    const countdownEl = document.getElementById("countdown");
+    const celebrationEl = document.getElementById("celebration");
+
+    const birthday = new Date("September 22, 2025 00:00:00").getTime();
+
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = birthday - now;
+
+      if (distance <= 0) {
+        clearInterval(timer);
+        countdownEl.style.display = "none";
+        celebrationEl.style.display = "flex";
+        startFireworks();
+      } else {
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        countdownEl.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+      }
+    }, 1000);
+
+    // Fireworks
+    function startFireworks() {
+      const canvas = document.getElementById("fireworks");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      class Firework {
+        constructor(x, y, colors) {
+          this.x = x;
+          this.y = y;
+          this.particles = [];
+          for (let i = 0; i < 100; i++) {
+            this.particles.push(new Particle(x, y, colors));
+          }
+        }
+        draw() {
+          this.particles.forEach(p => p.update());
+        }
+      }
+
+      class Particle {
+        constructor(x, y, colors) {
+          this.x = x;
+          this.y = y;
+          this.radius = Math.random() * 3;
+          this.color = colors[Math.floor(Math.random() * colors.length)];
+          this.angle = Math.random() * 2 * Math.PI;
+          this.speed = Math.random() * 5 + 2;
+          this.friction = 0.95;
+          this.gravity = 0.98;
+          this.alpha = 1;
+        }
+        update() {
+          this.x += Math.cos(this.angle) * this.speed;
+          this.y += Math.sin(this.angle) * this.speed + this.gravity;
+          this.speed *= this.friction;
+          this.alpha -= 0.01;
+
+          if (this.alpha > 0) {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+            ctx.fill();
+          }
+        }
+      }
+
+      const fireworks = [];
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (Math.random() < 0.05) {
+          fireworks.push(new Firework(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height / 2,
+            ["255,0,0", "255,165,0", "0,255,0", "0,0,255", "255,255,0"]
+          ));
+        }
+
+        fireworks.forEach((fw, i) => {
+          fw.draw();
+          if (fw.particles.every(p => p.alpha <= 0)) {
+            fireworks.splice(i, 1);
+          }
+        });
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
